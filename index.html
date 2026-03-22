@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para María</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FDF9F3;
+    --fg: #1C1917;
+    --muted: #78716C;
+    --accent: #B8860B;
+    --accent-light: #D4A84B;
+    --card: #FFFFFF;
+    --border: #E7E0D5;
+    --green-deep: #1B4332;
+    --green-mid: #2D6A4F;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* AMBIENT BACKGROUND */
+  .ambient-bg {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  }
+  .gradient-orb {
+    position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.4;
+    animation: orbFloat 20s ease-in-out infinite;
+  }
+  .orb-1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(184,134,11,0.3) 0%, transparent 70%);
+    top: -200px; right: -100px;
+  }
+  .orb-2 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(27,67,50,0.2) 0%, transparent 70%);
+    bottom: -150px; left: -100px; animation-delay: -7s;
+  }
+  @keyframes orbFloat {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(20px, -20px) scale(1.05); }
+  }
+
+  /* GRAIN TEXTURE */
+  .grain-overlay {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.35;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* PARTICLES */
+  .particles-container {
+    position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden;
+  }
+  .particle {
+    position: absolute; background: var(--accent); border-radius: 50%; opacity: 0;
+    animation: particleFloat linear infinite;
+  }
+  @keyframes particleFloat {
+    0% { transform: translateY(100vh); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-100px); opacity: 0; }
+  }
+
+  /* SECTIONS */
+  .section {
+    min-height: 100vh; display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 80px 32px; position: relative; z-index: 10;
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .section.active { opacity: 1; transform: translateY(0); }
+  .section.hidden { display: none; }
+
+  /* HERO */
+  .badge-group { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 32px; }
+  .badge-circle {
+    width: 56px; height: 56px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 1.5rem;
+    color: var(--card);
+    background: linear-gradient(135deg, var(--green-deep), var(--green-mid));
+    box-shadow: 0 8px 32px rgba(27,67,50,0.3);
+    transform: scale(0);
+    animation: badgeReveal 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+  .badge-circle:nth-child(1) { animation-delay: 0.3s; }
+  .badge-circle:nth-child(3) { animation-delay: 0.5s; }
+  .badge-divider {
+    width: 8px; height: 8px; background: var(--accent); border-radius: 50%;
+    transform: scale(0); animation: badgeReveal 0.4s ease forwards 0.4s;
+  }
+  @keyframes badgeReveal { to { transform: scale(1); } }
+
+  .label-text {
+    font-size: 0.85rem; letter-spacing: 6px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 16px;
+    opacity: 0; animation: fadeSlideUp 0.7s ease forwards 0.6s;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 15vw, 8rem); font-weight: 700;
+    color: var(--fg); line-height: 0.9; letter-spacing: -3px;
+    margin-bottom: 24px; position: relative;
+    opacity: 0; animation: fadeSlideUp 0.8s ease forwards 0.8s;
+  }
+  .hero-title::after {
+    content: ''; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%);
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.2rem, 3vw, 1.6rem); font-style: italic;
+    color: var(--muted); margin-bottom: 48px;
+    opacity: 0; animation: fadeSlideUp 0.7s ease forwards 1s;
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* BUTTONS */
+  .cta-button {
+    position: relative; display: inline-flex; align-items: center; gap: 12px;
+    padding: 18px 48px; background: var(--fg); color: var(--bg); border: none;
+    border-radius: 100px; font-family: 'Outfit', sans-serif; font-size: 0.9rem;
+    font-weight: 500; letter-spacing: 2px; text-transform: uppercase; cursor: pointer;
+    overflow: hidden; opacity: 0;
+    animation: fadeSlideUp 0.7s ease forwards 1.2s;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .cta-button::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--accent), var(--accent-light));
+    opacity: 0; transition: opacity 0.4s ease;
+  }
+  .cta-button:hover { transform: translateY(-3px); box-shadow: 0 20px 50px rgba(0,0,0,0.15); }
+  .cta-button:hover::before { opacity: 1; }
+  .cta-button span, .cta-icon { position: relative; z-index: 1; transition: transform 0.3s ease; }
+  .cta-icon { width: 20px; height: 20px; }
+  .cta-button:hover .cta-icon { transform: translateX(4px); }
+
+  /* CONTENT STYLES */
+  .pill-tag {
+    display: inline-block; padding: 8px 24px; background: var(--fg);
+    color: var(--accent-light); font-size: 0.75rem; letter-spacing: 4px;
+    text-transform: uppercase; border-radius: 100px; margin-bottom: 32px;
+  }
+  .flower-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.5rem, 5vw, 2.2rem); color: var(--fg);
+    line-height: 1.6; margin-bottom: 40px; text-align: center;
+  }
+  .flower-text em { font-style: italic; color: var(--accent); font-weight: 600; }
+  
+  .flower-illustration { width: 200px; height: 200px; margin: 0 auto 40px; }
+  .flower-svg { width: 100%; height: 100%; animation: gentleRotate 20s linear infinite; }
+  @keyframes gentleRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  
+  .signature-text { font-family: 'Caveat', cursive; font-size: 1.8rem; color: var(--muted); font-weight: 600; }
+  .signature-text span { color: var(--accent); }
+
+  .quote-card {
+    background: var(--card); border-radius: 24px; padding: 48px 40px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.08); border: 1px solid var(--border);
+    position: relative; overflow: hidden; max-width: 520px; text-align: center;
+  }
+  .quote-card::before {
+    content: '"'; position: absolute; top: 20px; left: 30px;
+    font-family: 'Cormorant Garamond', serif; font-size: 8rem;
+    color: var(--accent); opacity: 0.15; line-height: 1;
+  }
+  .quote-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.4rem, 4vw, 1.9rem); color: var(--fg);
+    line-height: 1.7; position: relative; z-index: 1;
+  }
+  .quote-text em { color: var(--accent); font-style: italic; font-weight: 600; }
+
+  .celebration-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 8vw, 4rem); font-weight: 700;
+    color: var(--fg); line-height: 1.1; margin-bottom: 32px; text-align: center;
+  }
+  .celebration-title .highlight { color: var(--accent); font-style: italic; }
+  .celebration-card {
+    background: var(--card); border-radius: 20px; padding: 32px 36px;
+    box-shadow: 0 16px 60px rgba(0,0,0,0.06); border: 1px solid var(--border);
+    text-align: left; max-width: 480px;
+  }
+  .celebration-card p { font-family: 'Caveat', cursive; font-size: clamp(1.3rem, 3.5vw, 1.6rem); color: var(--fg); line-height: 1.7; }
+  .celebration-card .emphasis { color: var(--accent); font-weight: 700; }
+
+  .envelope-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 5vw, 2.5rem); font-weight: 600;
+    color: var(--fg); margin-bottom: 40px; text-align: center;
+  }
+  .envelope-wrapper { cursor: pointer; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .envelope-wrapper:hover { transform: scale(1.05) rotate(-2deg); }
+  .envelope-svg { width: 180px; height: 140px; filter: drop-shadow(0 20px 50px rgba(0,0,0,0.15)); display: block; margin: 0 auto; }
+  .envelope-hint { font-family: 'Caveat', cursive; font-size: 1.4rem; color: var(--accent); margin-top: 24px; opacity: 0.8; text-align: center; }
+
+  /* LETTER SECTION */
+  .letter-container { max-width: 600px; width: 100%; text-align: center; }
+  .letter-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 5vw, 2.5rem); font-weight: 600;
+    color: var(--fg); margin-bottom: 32px;
+  }
+  
+  /* MODIFIED: Image wrapper now acts as download button */
+  .letter-image-wrapper {
+    position: relative; background: var(--card); border-radius: 16px;
+    padding: 16px; box-shadow: 0 24px 48px rgba(0,0,0,0.06);
+    border: 1px solid var(--border); overflow: hidden;
+    display: block; /* Ensure full width */
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .letter-image-wrapper:hover {
+    transform: translateY(-5px) scale(1.01);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.12);
+  }
+  .letter-image-wrapper::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--green-deep), var(--accent), var(--green-mid));
+  }
+  /* Overlay hint on hover */
+  .letter-image-wrapper::after {
+    content: 'Clic para descargar';
+    position: absolute; bottom: 20px; right: 20px;
+    background: var(--fg); color: var(--bg);
+    padding: 8px 16px; border-radius: 100px;
+    font-family: 'Outfit', sans-serif; font-size: 0.75rem;
+    letter-spacing: 1px; opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .letter-image-wrapper:hover::after { opacity: 1; }
+
+  .letter-image { width: 100%; height: auto; border-radius: 8px; display: block; }
+
+  /* DOWNLOAD HINT TEXT */
+  .download-hint {
+    font-family: 'Caveat', cursive; font-size: 1.1rem; 
+    color: var(--muted); margin-top: 16px; opacity: 0.8;
+  }
+
+  /* NAV ARROW */
+  .nav-arrow {
+    margin-top: 48px; width: 56px; height: 56px; border-radius: 50%;
+    background: var(--card); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: all 0.3s ease; animation: arrowBounce 2s ease-in-out infinite;
+  }
+  .nav-arrow:hover { background: var(--fg); box-shadow: 0 12px 32px rgba(0,0,0,0.1); }
+  .nav-arrow:hover svg { stroke: var(--card); }
+  .nav-arrow svg { width: 24px; height: 24px; stroke: var(--fg); stroke-width: 2; fill: none; transition: stroke 0.3s ease; }
+  @keyframes arrowBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+
+  /* ANIMATIONS */
+  .anim-item { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .anim-item.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 480px) {
+    .section { padding: 60px 20px; }
+    .quote-card, .celebration-card { padding: 28px 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient-bg">
+  <div class="gradient-orb orb-1"></div>
+  <div class="gradient-orb orb-2"></div>
+</div>
+<div class="grain-overlay"></div>
+<div class="particles-container" id="particles"></div>
+
+<audio id="bgMusic" loop>
+  <source src="Musica.mp3" type="audio/mpeg">
+</audio>
+
+<!-- SECTION 1: INTRO -->
+<section class="section active" id="section1">
+  <div style="text-align: center; max-width: 600px;">
+    <div class="badge-group">
+      <div class="badge-circle">😂</div>
+      <div class="badge-divider"></div>
+      <div class="badge-circle">👍</div>
+    </div>
+    <p class="label-text">Esto es para</p>
+    <h1 class="hero-title">María</h1>
+    <p class="hero-subtitle">Para Mi Amiga peruana </p>
+    <button class="cta-button" onclick="navigateTo('section2')">
+      <span>Descubre tu regalo</span>
+      <svg class="cta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</section>
+
+<!-- SECTION 2: FLORES -->
+<section class="section hidden" id="section2">
+  <span class="pill-tag anim-item">Para ti, con todo el cariño</span>
+  <p class="flower-text anim-item" style="transition-delay: 0.15s">
+    Aunque la <em>distancia</em> exista,<br>tus flores amarillas<br>siempre llegarán de Parte de William
+  </p>
+  <div class="flower-illustration anim-item" style="transition-delay: 0.3s">
+    <svg class="flower-svg" viewBox="0 0 200 200">
+      <defs>
+        <linearGradient id="petalGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#D4A84B"/><stop offset="100%" style="stop-color:#B8860B"/></linearGradient>
+        <linearGradient id="centerGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#2D6A4F"/><stop offset="100%" style="stop-color:#1B4332"/></linearGradient>
+      </defs>
+      <g transform="translate(100,100)">
+        <ellipse cx="0" cy="-50" rx="18" ry="40" fill="url(#petalGrad)" transform="rotate(0)"/>
+        <ellipse cx="0" cy="-50" rx="18" ry="40" fill="url(#petalGrad)" transform="rotate(45)"/>
+        <ellipse cx="0" cy="-50" rx="18" ry="40" fill="url(#petalGrad)" transform="rotate(90)"/>
+        <ellipse cx="0" cy="-50" rx="18" ry="40" fill="url(#petalGrad)" transform="rotate(135)"/>
+        <ellipse cx="0" cy="-50" rx="18" ry="40" fill="url(#petalGrad)" transform="rotate(180)"/>
+        <ellipse cx="0" cy="-50" rx="18" ry="40" fill="url(#petalGrad)" transform="rotate(225)"/>
+        <ellipse cx="0" cy="-50" rx="18" ry="40" fill="url(#petalGrad)" transform="rotate(270)"/>
+        <ellipse cx="0" cy="-50" rx="18" ry="40" fill="url(#petalGrad)" transform="rotate(315)"/>
+        <circle cx="0" cy="0" r="22" fill="url(#centerGrad)"/>
+      </g>
+    </svg>
+  </div>
+  <p class="signature-text anim-item" style="transition-delay: 0.45s">— de William <span>;</span></p>
+  <button class="nav-arrow anim-item" style="transition-delay: 0.6s" onclick="navigateTo('section3')">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </button>
+</section>
+
+<!-- SECTION 3: QUOTE -->
+<section class="section hidden" id="section3">
+  <div class="quote-card anim-item">
+    <p class="quote-text">
+      “Cada flor es un pequeño recordatorio<br>de lo loca pero chévere que eres, causa 😂.<br><br>
+Y recuerda que siempre hay alguien<br>pensando en ti… aunque sea para molestarte un rato 😜🇵🇪”
+    </p>
+  </div>
+  <button class="nav-arrow anim-item" style="transition-delay: 0.3s" onclick="navigateTo('section4')">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </button>
+</section>
+
+<!-- SECTION 4: CELEBRATION -->
+<section class="section hidden" id="section4">
+  <h2 class="celebration-title anim-item">Feliz día,<br><span class="highlight">amiga</span></h2>
+  <div class="celebration-card anim-item" style="transition-delay: 0.2s">
+    <p>Sigue brillando...<br><span class="emphasis">pero porfa deja de aceptar migajas,</span><br>que tú eres<br><span class="emphasis">banquete completo.</span></p>
+  </div>
+  <button class="nav-arrow anim-item" style="transition-delay: 0.4s" onclick="navigateTo('section5')">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </button>
+</section>
+
+<!-- SECTION 5: ENVELOPE -->
+<section class="section hidden" id="section5">
+  <h2 class="envelope-title anim-item">Tengo una sorpresa más para ti...</h2>
+  <div class="envelope-wrapper anim-item" style="transition-delay: 0.2s" onclick="navigateTo('section6')">
+    <svg class="envelope-svg" viewBox="0 0 180 140">
+      <defs>
+        <linearGradient id="envGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#2D6A4F"/><stop offset="100%" style="stop-color:#1B4332"/></linearGradient>
+      </defs>
+      <rect x="10" y="30" width="160" height="100" rx="8" fill="url(#envGrad)"/>
+      <path d="M10 30 L90 85 L170 30 L170 30 Q170 22 162 22 L18 22 Q10 22 10 30 Z" fill="url(#envGrad)"/>
+      <circle cx="90" cy="55" r="18" fill="#B8860B"/>
+      <path d="M90 48 C82 40 70 48 70 58 C70 70 90 82 90 82 C90 82 110 70 110 58 C110 48 98 40 90 48" fill="#1B4332"/>
+    </svg>
+    <p class="envelope-hint">Toca para abrir</p>
+  </div>
+</section>
+
+<!-- SECTION 6: LETTER IMAGE (DOWNLOAD ON CLICK) -->
+<section class="section hidden" id="section6">
+  <div class="letter-container">
+    <h2 class="letter-title anim-item">Tu carta especial</h2>
+
+    <!--
+      AL HACER CLIC EN LA IMAGEN SE DESCARGA EL PDF.
+      1. Cambia "Carta.pdf" por el nombre de tu PDF.
+      2. Cambia "carta-imagen.gif" por el nombre de tu GIF.
+    -->
+    <a href="Carta.pdf" download="Carta para María.pdf" class="letter-image-wrapper anim-item" style="transition-delay: 0.2s">
+      <!-- AQUÍ ESTÁ EL CAMBIO A .gif -->
+      <img src="carta-imagen.gif" alt="Carta para María" class="letter-image">
+    </a>
+
+    <p class="download-hint anim-item" style="transition-delay: 0.4s">Toca la carta para guardarla</p>
+
+  </div>
+</section>
+
+<script>
+  // Particles
+  const pCont = document.getElementById('particles');
+  for(let i=0; i<25; i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random()*100+'vw';
+    const s = 3+Math.random()*4;
+    p.style.width = s+'px';
+    p.style.height = s+'px';
+    p.style.animationDuration = (12+Math.random()*18)+'s';
+    p.style.animationDelay = Math.random()*15+'s';
+    pCont.appendChild(p);
+  }
+
+  // Audio
+  const audio = document.getElementById('bgMusic');
+  audio.volume = 0.5;
+  let musicStarted = false;
+  const startMusic = () => { if(!musicStarted){ audio.play().catch(()=>{}); musicStarted = true; } };
+  document.addEventListener('click', startMusic, {once: true});
+
+  // Navigation
+  function navigateTo(id){
+    const curr = document.querySelector('.section.active');
+    const target = document.getElementById(id);
+    if(curr){
+      curr.classList.remove('active');
+      curr.classList.add('hidden');
+      curr.querySelectorAll('.anim-item').forEach(e => e.classList.remove('visible'));
+    }
+    target.classList.remove('hidden');
+    target.classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+    setTimeout(() => {
+      target.querySelectorAll('.anim-item').forEach((e,i) => setTimeout(() => e.classList.add('visible'), i*120));
+    }, 100);
+  }
+</script>
+</body>
+</html>
